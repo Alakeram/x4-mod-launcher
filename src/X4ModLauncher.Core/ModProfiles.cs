@@ -64,10 +64,13 @@ public static class ModProfileLogic
         {
             if (!toggles.TryGetValue(entry.Id, out var desired))
                 continue;
+            // Workshop entries also need sync="false", otherwise X4 overrides them from the Steam subscription.
+            // That includes writing a missing entry as off, so a subscribed mod is not switched on behind the profile.
+            var workshop = WorkshopExtensions.IsWorkshopId(entry.Id);
             var differs = !entry.CurrentIsPresent
-                ? desired
+                ? desired || workshop
                 : desired != entry.CurrentEnabled
-                    || (LegacyExtensionCatalog.IsNativeHotkeyApi(entry.Id) && entry.CurrentSync != desired);
+                    || (workshop && entry.CurrentSync != WorkshopExtensions.ManagedSync);
             if (differs)
                 changes[entry.Id] = desired;
         }

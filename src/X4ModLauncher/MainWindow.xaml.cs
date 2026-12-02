@@ -420,6 +420,18 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     // ----- Apply / launch -----
 
+    private void SkipIntro_Changed(object sender, RoutedEventArgs e)
+    {
+        // Ignore the change raised while settings are loaded into the controls.
+        if (!_profileInteractionReady)
+            return;
+        _settings.SkipIntro = SkipIntroBox.IsChecked == true;
+        _settingsStore.Save(_settings);
+    }
+
+    private LaunchMethod LaunchX4() =>
+        _launcherService.Launch(_settings.X4Root!, X4LauncherService.BuildArguments(_settings.SkipIntro));
+
     private void Apply_Click(object sender, RoutedEventArgs e) => ApplyAndMaybeLaunch(launch: false);
 
     private void ApplyLaunch_Click(object sender, RoutedEventArgs e) => ApplyAndMaybeLaunch(launch: true);
@@ -442,7 +454,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (confirm.ShowDialog() != true)
                     return;
             }
-            _launcherService.Launch(_settings.X4Root!);
+            LaunchX4();
             _settingsStore.Save(_settings);
             Close();
         }
@@ -469,7 +481,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (launch)
             {
                 // Launch is deliberately after Apply has returned and the post-write verification has succeeded.
-                _launcherService.Launch(_settings.X4Root!);
+                LaunchX4();
                 Close();
             }
         }
@@ -601,7 +613,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 Profiles = _settings.Profiles,
                 SelectedProfileName = _settings.SelectedProfileName,
                 BackupDirectory = _settings.BackupDirectory,
-                BackupRetention = _settings.BackupRetention
+                BackupRetention = _settings.BackupRetention,
+                SkipIntro = _settings.SkipIntro
             });
             ApplySettingsToControls();
             _settingsStore.Save(_settings);
@@ -762,6 +775,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ProfilePathBox.Text = _settings.ProfilePath ?? string.Empty;
         BackupDirectoryBox.Text = _settings.BackupDirectory ?? string.Empty;
         BackupRetentionBox.Text = _settings.BackupRetention.ToString();
+        SkipIntroBox.IsChecked = _settings.SkipIntro;
     }
 
     private void ReadSettingsFromControls()
@@ -772,6 +786,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _settings.BackupDirectory = BackupDirectoryBox.Text.Trim();
         if (int.TryParse(BackupRetentionBox.Text.Trim(), out var keep) && keep >= 0)
             _settings.BackupRetention = keep;
+        _settings.SkipIntro = SkipIntroBox.IsChecked == true;
     }
 
     private void SetNativeProfileLock(bool locked)

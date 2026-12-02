@@ -86,10 +86,11 @@ public sealed class X4ProfileService
 
             node.SetAttribute("enabled", desired.Value ? "true" : "false");
             bool? desiredSync = null;
-            if (LegacyExtensionCatalog.IsNativeHotkeyApi(extension.Id))
+            if (WorkshopExtensions.IsWorkshopId(extension.Id))
             {
-                desiredSync = desired.Value;
-                node.SetAttribute("sync", desired.Value ? "true" : "false");
+                // Without an explicit sync="false", X4 replaces this enabled state with the Steam subscription state.
+                desiredSync = WorkshopExtensions.ManagedSync;
+                node.SetAttribute("sync", WorkshopExtensions.ManagedSync ? "true" : "false");
             }
 
             changes.Add(new ApplyChange(extension.Id, previousEnabled, desired.Value, previousSync, desiredSync));
@@ -279,8 +280,8 @@ public sealed class X4ProfileService
         {
             if (!snapshot.Extensions.TryGetValue(desired.Key, out var state) || state.Enabled != desired.Value)
                 throw new IOException($"Verification failed for extension '{desired.Key}'. The original profile was not replaced: {profilePath}");
-            if (LegacyExtensionCatalog.IsNativeHotkeyApi(desired.Key) && state.Sync != desired.Value)
-                throw new IOException($"Verification failed for Native Hotkey API Workshop sync. The original profile was not replaced: {profilePath}");
+            if (WorkshopExtensions.IsWorkshopId(desired.Key) && state.Sync != WorkshopExtensions.ManagedSync)
+                throw new IOException($"Verification failed for Workshop sync of extension '{desired.Key}'. The original profile was not replaced: {profilePath}");
         }
     }
 

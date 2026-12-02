@@ -2,6 +2,14 @@
 
 All notable changes to X4 Mod Launcher are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Steam Workshop mods (IDs like `ws_<number>`) that were switched on came back disabled when X4 started. While a profile entry has Workshop sync on (the default, inherited from `<content sync="true">`), X4 sets the mod from your Steam subscription at startup and ignores the profile. The launcher now writes `sync="false"` on every Workshop mod it sets, so its on/off choice is the one X4 uses. This replaces the old special case that only did this for Native Hotkey API. The first Apply after updating also writes this for Workshop mods whose on/off state did not change.
+
+### Added
+- **Skip intro** checkbox next to the launch buttons. When ticked, Apply & Launch and Launch Game start X4 with `-skipintro`, skipping the opening intro video. The choice is remembered. Steam installs are started through Steam (`steam.exe -applaunch 392160 -skipintro`), since `steam://rungameid` cannot pass launch options; other installs pass it to `X4.exe`.
+
 ## [1.1.0] - 2026-10-10
 
 ### Changed

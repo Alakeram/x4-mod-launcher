@@ -60,6 +60,9 @@ public sealed class X4LauncherSettings
     public string? ExtensionsRoot { get; set; }
     public string? BackupDirectory { get; set; }
     public bool LaunchAfterApply { get; set; }
+
+    /// <summary>Start X4 with -skipintro so the opening intro video is skipped.</summary>
+    public bool SkipIntro { get; set; }
     public List<ModProfile> Profiles { get; set; } = new();
     public string? SelectedProfileName { get; set; }
 
@@ -71,7 +74,15 @@ public sealed class X4LauncherSettings
     public Dictionary<string, List<string>>? ModProfiles { get; set; }
 }
 
-public static class LegacyExtensionCatalog
+public static class WorkshopExtensions
 {
-    public static bool IsNativeHotkeyApi(string id) => id.Equals("ws_3750545906", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Steam Workshop extensions have IDs like ws_&lt;number&gt;. While a profile entry's sync is on (inherited from
+    /// &lt;content sync="true"&gt;), X4 sets its enabled state from the Steam subscription at startup and ignores the
+    /// profile. The launcher writes this value so the enabled state it chose is the one X4 uses.
+    /// </summary>
+    public const bool ManagedSync = false;
+
+    public static bool IsWorkshopId(string id) =>
+        id.Length > 3 && id.StartsWith("ws_", StringComparison.OrdinalIgnoreCase) && id.Skip(3).All(char.IsAsciiDigit);
 }

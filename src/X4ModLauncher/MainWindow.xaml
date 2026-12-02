@@ -95,6 +95,7 @@
         <Button Content="Apply" Click="Apply_Click" ToolTip="Write the toggles shown below to the X4 profile" />
         <Button Content="Apply &amp; Launch" Click="ApplyLaunch_Click" ToolTip="Write the toggles shown below, then start X4" />
         <Button Content="Launch Game" Click="LaunchGame_Click" ToolTip="Start X4 with its current mod setup" />
+        <ToggleButton x:Name="SkipIntroBox" Content="Skip Intro" Style="{StaticResource OptionToggleButton}" Checked="SkipIntro_Changed" Unchecked="SkipIntro_Changed" ToolTip="Highlighted = on. Starts X4 with -skipintro so the opening intro video is skipped (Apply &amp; Launch and Launch Game)" />
       </StackPanel>
     </DockPanel>
 
