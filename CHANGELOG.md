@@ -2,7 +2,7 @@
 
 All notable changes to X4 Mod Launcher are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-01
 
 ### Fixed
 - Steam Workshop mods (IDs like `ws_<number>`) that were switched on came back disabled when X4 started. While a profile entry has Workshop sync on (the default, inherited from `<content sync="true">`), X4 sets the mod from your Steam subscription at startup and ignores the profile. The launcher now writes `sync="false"` on every Workshop mod it sets, so its on/off choice is the one X4 uses. This replaces the old special case that only did this for Native Hotkey API. The first Apply after updating also writes this for Workshop mods whose on/off state did not change.
